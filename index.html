@@ -64,7 +64,7 @@ html,body{--paper:#f6e3d3}
 /* Background dari foto Pinterest terbaru */
 .bg3d::before {
     inset: 0;
-    background: url("https://i.pinimg.com/736x/d5/ea/58/d5ea58cb2d2122ee7a2c7847a6a918c1.jpg")
+    background: url("https://i.pinimg.com/1200x/5f/7d/7a/5f7d7a05d2c5c13b8bcd46bd5c03fa4f.jpg")
         center center / cover no-repeat;
     animation: gerak 14s ease-in-out infinite alternate;
 }
@@ -82,6 +82,73 @@ html,body{--paper:#f6e3d3}
 .link:hover,.link:focus-visible{background:#f9ab13;box-shadow:8px 9px 0 var(--ink)}
 @media (hover:none){.link:hover{background:#f0481f;box-shadow:6px 7px 0 var(--ink)}.link+.link:hover{background:#e8243c}.link:active,.link+.link:active{background:#f9ab13;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.bg3d::before{animation:none}}
+
+/* ===== ANIMASI ===== */
+
+/* Kartu utama muncul dengan efek pop */
+main{
+  animation:mainIn .7s cubic-bezier(.2,.9,.3,1.2) backwards;
+  transition:transform .15s ease-out;
+}
+@keyframes mainIn{
+  from{opacity:0;translate:0 40px;scale:.94}
+}
+
+/* Foto profil: berputar masuk, lalu melayang pelan */
+.avatar{
+  animation:avatarIn .8s .25s cubic-bezier(.2,.9,.3,1.3) backwards,
+            floaty 3.2s 1.1s ease-in-out infinite;
+}
+@keyframes avatarIn{
+  from{opacity:0;scale:0;rotate:-180deg}
+}
+@keyframes floaty{
+  50%{translate:0 -7px}
+}
+
+/* Judul dan bio muncul dari bawah */
+h1{animation:rise .6s .5s ease-out backwards}
+.bio{animation:rise .6s .65s ease-out backwards}
+@keyframes rise{
+  from{opacity:0;translate:0 18px}
+}
+
+/* Tombol: masuk bergantian, lalu bergoyang halus terus-menerus */
+.link{
+  animation:linkIn .6s cubic-bezier(.2,.9,.3,1.3) backwards,
+            bob 3s ease-in-out infinite;
+}
+.link:nth-child(1){animation-delay:.8s,1.5s}
+.link:nth-child(2){animation-delay:1s,2s}
+@keyframes linkIn{
+  from{opacity:0;scale:.7}
+}
+@keyframes bob{
+  50%{translate:0 -5px}
+}
+.link:hover,.link:focus-visible{animation-play-state:running,paused}
+
+/* Footer */
+footer{animation:rise .6s 1.3s ease-out backwards}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion:reduce){
+  main,.avatar,h1,.bio,.link,footer{animation:none!important}
+}
+
+/* ===== EFEK TEKAN DI PONSEL ===== */
+.link{
+  transition:transform .12s,box-shadow .12s,background .2s,scale .15s;
+}
+.link.tapped{
+  background:#ffd43b !important;
+  box-shadow:0 0 0 var(--ink) !important;
+  scale:.95;
+}
+.link.tapped img{
+  background:#fff;
+  transition:background .2s;
+}
 </style>
 </head>
 <body>
@@ -110,5 +177,43 @@ html,body{--paper:#f6e3d3}
 
   <footer>© 2026 Steven Winata. All rights reserved.</footer>
 </main>
+
+<script>
+/* Kartu miring mengikuti mouse (hanya desktop) */
+(function(){
+  var m=document.querySelector('main');
+  var desktop=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!desktop||reduce)return;
+  addEventListener('mousemove',function(e){
+    var x=e.clientX/innerWidth-.5, y=e.clientY/innerHeight-.5;
+    m.style.transform='perspective(900px) rotateY('+(x*6)+'deg) rotateX('+(-y*6)+'deg)';
+  });
+  document.addEventListener('mouseleave',function(){m.style.transform='';});
+})();
+
+/* Warna tombol berubah saat disentuh (ponsel/tablet) */
+(function(){
+  var links=document.querySelectorAll('.link');
+  links.forEach(function(l){
+    var t;
+    l.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse')return;
+      clearTimeout(t);
+      l.classList.add('tapped');
+    });
+    function lepas(){
+      clearTimeout(t);
+      t=setTimeout(function(){l.classList.remove('tapped');},450);
+    }
+    l.addEventListener('pointerup',lepas);
+    l.addEventListener('pointercancel',lepas);
+    l.addEventListener('pointerleave',lepas);
+  });
+  addEventListener('pageshow',function(){
+    links.forEach(function(l){l.classList.remove('tapped');});
+  });
+})();
+</script>
 </body>
 </html>
